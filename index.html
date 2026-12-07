@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111d">
+<link rel="manifest" href="manifest.webmanifest">
+<title>J.A.R.V.I.S.</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--panel:#0d1c2a;--line:#1b3b50;--cyan:#53d9ff;--muted:#91aabd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 28%,#12324a 0,#07111d 48%,#040a11 100%);color:#eaf8ff;font:16px system-ui, sans-serif;min-height:100vh}
+main{max-width:650px;margin:auto;padding:20px 16px 30px}
+header{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:2px;color:var(--muted)}
+.status{color:#8af0c1}
+.hero{text-align:center;padding:34px 0 22px}
+.core{width:154px;height:154px;border-radius:50%;margin:0 auto 18px;border:1px solid #42cfff;display:grid;place-items:center;box-shadow:0 0 22px #1ab8ef55,inset 0 0 24px #1ab8ef33;position:relative}
+.core:before,.core:after{content:"";position:absolute;border:1px solid #2e9fca88;border-radius:50%;inset:10px}
+.core:after{inset:22px;border-style:dashed;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wave{font-size:42px;color:var(--cyan);text-shadow:0 0 20px #53d9ff}
+h1{font-size:30px;letter-spacing:5px;margin:0}
+.sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:6px}
+.statusline{margin:18px 0;color:#a8c9da;font-size:13px}
+button,input{font:inherit}
+button{border:1px solid var(--line);background:#102638;color:#eaf8ff;border-radius:14px;padding:13px 16px;cursor:pointer}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(135deg,#087ba5,#155078);border-color:#37c7f5;box-shadow:0 0 18px #1ab8ef33}
+.mic{width:72px;height:72px;border-radius:50%;font-size:26px;margin:6px auto 0;display:block}
+.mic.listening{background:#7c2536;border-color:#ff8196;box-shadow:0 0 22px #ff496455}
+.panel{background:#0b1926dd;border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:15px}
+.panel h2{font-size:13px;letter-spacing:1.5px;color:var(--cyan);margin:0 0 12px}
+#log{height:190px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 12px;border-radius:12px;max-width:92%;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.user{align-self:flex-end;background:#123c55}.jarvis{align-self:flex-start;background:#142534;border:1px solid #24475d}
+.entry{display:flex;gap:8px;margin-top:12px}.entry input{min-width:0;flex:1;background:#06111b;border:1px solid var(--line);border-radius:12px;color:white;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.grid button{font-size:13px;text-align:left}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#668397;font-size:11px;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<header><span>STARK SYSTEMS // PERSONAL</span><span class="status">● ONLINE</span></header>
+<section class="hero">
+<div class="core"><div class="wave">⌁</div></div>
+<h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="statusline" id="status">Systems ready. Awaiting your command.</div>
+<button class="primary mic" id="mic" aria-label="Start voice input">🎙</button>
+<div class="small">Tap the microphone to speak. This version does not listen continuously.</div>
+</section>
+<section class="panel">
+<h2>CONVERSATION</h2><div id="log"><div class="msg jarvis">Good evening. JARVIS is online. Try “What can you do?” or type a command below.</div></div>
+<div class="entry"><input id="command" placeholder="Enter a command..." autocomplete="off"><button class="primary" id="send">Send</button></div>
+</section>
+<section class="panel">
+<h2>QUICK COMMANDS</h2><div class="grid">
+<button data-cmd="What can you do?">✦ What can you do?</button>
+<button data-cmd="Tell me the time">◷ Tell me the time</button>
+<button data-cmd="Give me a motivational briefing">◈ Daily briefing</button>
+<button data-cmd="Open YouTube">▶ Open YouTube</button>
+<button data-cmd="Open Google">⌕ Open Google</button>
+<button data-cmd="Tell me a joke">⚡ Tell me a joke</button>
+</div>
+</section>
+<section class="panel"><h2>SYSTEM NOTES</h2><div class="small">Voice recognition and speech depend on your browser and Android speech services. App shortcuts open supported websites; they cannot control every app. A connected AI service, secure backend, and extra Android permissions are needed for full AI answers, alarms, notification reading, and advanced device control.</div></section>
+<footer>J.A.R.V.I.S. // PERSONAL ASSISTANT PROTOTYPE v1.0</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), log=$("#log"), status=$("#status");
+function say(text){try{if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.94;let voices=speechSynthesis.getVoices();let v=voices.find(x=>/en-GB/i.test(x.lang)&&/male|daniel|george|oliver/i.test(x.name))||voices.find(x=>/en-GB/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function add(text,who){let d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function reply(raw){let q=raw.trim(),s=q.toLowerCase();if(!q)return;add(q,'user');let a='';
+if(s.includes('what can you do'))a='I can respond to basic commands, speak replies, tell the time, and open a few websites. My more advanced systems are still being installed.';
+else if(s.includes('time'))a='The current time on your device is '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.';
+else if(s.includes('date'))a='Today is '+new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'.';
+else if(s.includes('joke'))a='I would tell you a UDP joke, but you might not get it. I shall await acknowledgement.';
+else if(s.includes('motivational')||s.includes('briefing'))a='Daily briefing: identify your top priority, make a small start, and do not let the to-do list become your supervillain.';
+else if(s.includes('open youtube')){a='Opening YouTube.';window.open('https://m.youtube.com','_blank');}
+else if(s.includes('open google')){a='Opening Google.';window.open('https://www.google.com','_blank');}
+else if(s.startsWith('search ')){let term=q.slice(7);a='Searching the web for '+term+'.';window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank');}
+else if(s.includes('hello')||s.includes('hi jarvis'))a='Hello. All systems nominal. What do you need?';
+else a='I have received your command. My live AI connection is not configured yet, so I cannot answer that one intelligently. The next build step is connecting a secure AI service.';
+add(a,'jarvis');status.textContent='Command processed.';say(a)}
+$("#send").onclick=()=>{reply($("#command").value);$("#command").value=''};
+$("#command").addEventListener('keydown',e=>{if(e.key==='Enter')$("#send").click()});
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>reply(b.dataset.cmd));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("#mic").onclick=()=>{if(!SR){status.textContent='Voice recognition is unavailable in this browser. Try Chrome and check Android speech services.';return}
+let r=new SR();r.lang='en-GB';r.interimResults=false;r.maxAlternatives=1;$("#mic").classList.add('listening');status.textContent='Listening...';r.onresult=e=>reply(e.results[0][0].transcript);r.onerror=e=>status.textContent='Voice input error: '+e.error;r.onend=()=>$("#mic").classList.remove('listening');r.start()};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
